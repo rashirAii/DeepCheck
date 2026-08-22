@@ -1,5 +1,7 @@
 # DeepShield AI - Deepfake Detection System (Python / 100% Offline)
 
+![DeepCheck Banner](thumbnail.jpg)
+
 A state-of-the-art, standalone Deepfake Detection System built entirely in Python without relying on external cloud APIs or paid services. It uses an **Ensemble Detection Architecture** combining deep neural network feature classification with computer vision spectral analysis and Error Level Analysis (ELA).
 
 ---
