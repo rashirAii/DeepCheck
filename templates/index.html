@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Detection System | Forensic AI Dashboard (Offline)</title>
+    <!-- Custom CSS (100% Offline, no external fonts/CDNs required) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Local Bundled Chart.js -->
+    <script src="{{ url_for('static', filename='js/chart.min.js') }}"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation Header -->
+        <header class="top-nav">
+            <div class="logo">
+                <span class="logo-icon">🛡️</span>
+                <span class="logo-title">DeepShield <span class="logo-accent">AI</span></span>
+                <span class="version-badge">v1.0 100% Offline</span>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn active" data-tab="upload-tab">📁 Media Inspector</button>
+                <button class="nav-btn" data-tab="webcam-tab">📹 Live Webcam Scan</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- TAB 1: UPLOAD & INSPECT -->
+            <section id="upload-tab" class="tab-content active">
+                <div class="panel-grid">
+                    <!-- Left Control Panel: Upload Box -->
+                    <div class="glass-card upload-card">
+                        <h3>☁️ Select Media File</h3>
+                        <p class="subtitle">Upload JPG, PNG, WEBP images or MP4, AVI videos for deepfake forensic analysis.</p>
+
+                        <div class="drop-zone" id="drop-zone">
+                            <div class="drop-icon">🎬</div>
+                            <p class="drop-text">Drag & Drop media file here or <span class="browse-link">Browse</span></p>
+                            <input type="file" id="file-input" accept="image/*,video/*" hidden>
+                        </div>
+
+                        <div class="file-preview-info" id="file-preview-info" style="display: none;">
+                            <span>📄 <strong id="selected-filename">sample.jpg</strong></span>
+                            <button id="clear-file-btn" class="icon-btn">❌</button>
+                        </div>
+
+                        <button id="analyze-btn" class="action-btn" disabled>
+                            🔍 Run Forensic Scan
+                        </button>
+
+                        <div id="loader" class="loader-container" style="display: none;">
+                            <div class="spinner"></div>
+                            <p id="loader-text">Analyzing spatial features & spectral patterns...</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Results Panel: Verdict Dashboard -->
+                    <div class="glass-card results-card" id="results-panel" style="display: none;">
+                        <div class="verdict-header">
+                            <div>
+                                <span class="verdict-tag" id="verdict-badge">REAL</span>
+                                <h2 id="verdict-title">Content Appears Authentic</h2>
+                                <p class="verdict-subtitle" id="confidence-label">High Confidence</p>
+                            </div>
+                            <div class="gauge-container">
+                                <div class="gauge-circle" id="gauge-circle">
+                                    <span class="gauge-value" id="gauge-value">0%</span>
+                                    <span class="gauge-label">Fake Score</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metric Breakdown Bars -->
+                        <div class="metrics-section">
+                            <h4>📊 Ensemble Metric Breakdown</h4>
+
+                            <div class="metric-row">
+                                <div class="metric-info">
+                                    <span>PyTorch Deep Feature Classifier</span>
+                                    <span id="score-deep">0%</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" id="fill-deep" style="width: 0%;"></div></div>
+                            </div>
+
+                            <div class="metric-row">
+                                <div class="metric-info">
+                                    <span>2D FFT Spectral Anomaly</span>
+                                    <span id="score-fft">0%</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" id="fill-fft" style="width: 0%;"></div></div>
+                            </div>
+
+                            <div class="metric-row">
+                                <div class="metric-info">
+                                    <span>Error Level Analysis (ELA)</span>
+                                    <span id="score-ela">0%</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" id="fill-ela" style="width: 0%;"></div></div>
+                            </div>
+
+                            <div class="metric-row">
+                                <div class="metric-info">
+                                    <span>Facial Boundary & Noise Blend</span>
+                                    <span id="score-boundary">0%</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" id="fill-boundary" style="width: 0%;"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Forensics Maps -->
+                        <div class="forensics-gallery">
+                            <h4>👁️ Visual Evidence Maps</h4>
+                            <div class="gallery-grid">
+                                <div class="evidence-box">
+                                    <h5>Detection Bounding Box</h5>
+                                    <img id="img-annotated" src="" alt="Annotated Preview">
+                                </div>
+                                <div class="evidence-box">
+                                    <h5>2D FFT Spectrum Map</h5>
+                                    <img id="img-fft" src="" alt="FFT Spectrum">
+                                </div>
+                                <div class="evidence-box">
+                                    <h5>ELA Compression Heatmap</h5>
+                                    <img id="img-ela" src="" alt="ELA Heatmap">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video Timeline Chart (If Video) -->
+                        <div id="video-timeline-container" style="display: none; margin-top: 20px;">
+                            <h4>📈 Video Frame-by-Frame Timeline</h4>
+                            <canvas id="timeline-chart"></canvas>
+                        </div>
+
+                        <!-- Export Options -->
+                        <div class="export-actions">
+                            <a href="/export_report/json" class="btn-secondary">💾 Download JSON Report</a>
+                            <a href="/export_report/html" class="btn-secondary">📄 Download HTML Report</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: WEBCAM REAL-TIME SCAN -->
+            <section id="webcam-tab" class="tab-content" style="display: none;">
+                <div class="glass-card webcam-container">
+                    <h3>📷 Real-Time Webcam Deepfake Inspector</h3>
+                    <p class="subtitle">Captures live camera frames and evaluates deepfake probability in real-time.</p>
+
+                    <div class="webcam-view">
+                        <video id="webcam-feed" autoplay playsinline></video>
+                        <canvas id="webcam-canvas" style="display: none;"></canvas>
+                        <div class="webcam-overlay" id="webcam-overlay">
+                            <span class="live-badge" id="live-verdict">SYSTEM READY</span>
+                        </div>
+                    </div>
+
+                    <div class="webcam-controls">
+                        <button id="start-webcam-btn" class="action-btn">▶️ Start Live Scan</button>
+                        <button id="stop-webcam-btn" class="action-btn btn-danger" style="display: none;">⏹️ Stop Camera</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
